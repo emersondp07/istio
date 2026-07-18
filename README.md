@@ -3,6 +3,10 @@
 Local k3d cluster used to experiment with Istio traffic management (weighted
 routing between two `nginx` versions via `DestinationRule` / `VirtualService`).
 
+See [ISTIO.md](ISTIO.md) for an explanation of the concepts and resources
+used (VirtualService, DestinationRule, consistent hash load balancing, fault
+injection).
+
 ## Prerequisites
 
 - Docker (running, with enough resources for 1 server + 2 agents)
@@ -78,8 +82,7 @@ kubectl apply -f vs.yaml
 
 ```bash
 kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.30/samples/httpbin/sample-client/fortio-deploy.yaml
-FORTIO_POD=$(kubectl get pod -l app=fortio -o jsonpath='{.items[0].metadata.name}')
-kubectl exec "$FORTIO_POD" -c fortio -- fortio load -c 2 -qps 0 -t 200s -loglevel Warning http://nginx-service:8000
+kubectl exec "$FORTIO_POD" -c fortio -- fortio load -c 2 -qps 0 -t 20s -timeout 8s -loglevel Warning http://nginx-service:8000
 ```
 
 ## 7. Open dashboards
